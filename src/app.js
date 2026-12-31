@@ -36,16 +36,24 @@ function fit(write) { // ย่อตัวหนังสือจนพอด�
 }
 function hearts() { if (calm) return; const b = $('seal').getBoundingClientRect(); for (let i = 0; i < 12; i++) { const h = document.createElement('i'), a = -Math.PI / 2 + (i / 11 - .5) * 2.7, r = 70 + Math.random() * 70; h.className = 'h'; h.style.left = b.x + b.width / 2 - 7 + 'px'; h.style.top = b.y + b.height / 2 - 7 + 'px'; if (i % 3) h.style.background = i % 3 === 1 ? '#f28a99' : '#fffdf8'; document.body.append(h); h.animate([{ transform: 'scale(.3)' }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * r * 1.3}px,${Math.sin(a) * r + 150}px) rotate(${(Math.random() - .5) * 220}deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 400, easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => h.remove(); } }
 $('f').onsubmit = async e => {
-  e.preventDefault(); if (state !== 'ask') return; const nm = $('in').value.replace(/\s+/g, ' ').trim(); if (!norm(nm)) { $('em').textContent = 'เขียนชื่อเล่นบนซองก่อนนะ'; $('in').focus(); return; }
+  e.preventDefault(); if (state !== 'ask') return; if (locked()) { audio(); $('em').textContent = norm($('in').value) ? 'เขียนชื่อไว้แล้ว รอเที่ยงคืนนะ' : 'รอเที่ยงคืนก่อนนะ เขียนชื่อไว้รอได้เลย'; if (!calm) $('env').animate([0, -5, 5, -3, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), 380); return; } const nm = $('in').value.replace(/\s+/g, ' ').trim(); if (!norm(nm)) { $('em').textContent = 'เขียนชื่อเล่นบนซองก่อนนะ'; $('in').focus(); return; }
   $('em').textContent = ''; audio(); $('in').blur(); state = 'wait'; const [u] = await Promise.all([wish(nm), document.fonts.load('500 20px Mali', 'กa').catch(() => {}), document.fonts.load('700 30px Mali', 'ก' + nm).catch(() => {})]); wc.clear(); cur = u;
   hearts(); chime(); set('open'); await wait(1750); $('nm').textContent = 'ถึง ' + cur.name; $('rd').hidden = false; fit(true); set('read');
 };
 $('again').onclick = () => { cur = null; $('rd').hidden = true; $('in').value = ''; set('ask'); setTimeout(() => $('in').focus(), 500); };
 addEventListener('resize', () => cur && state === 'read' && fit());
 
-/* ---------- นับถอยหลังถึงปีใหม่ ---------- */
-const NY = Date.parse('2027-01-01T00:00:00+07:00');
-function tick() { const s = Math.ceil((NY - Date.now()) / 1000), p = n => String(n).padStart(2, '0'), t = s > 0 && s < 86400 ? `อีก ${p(s / 3600 | 0)}:${p((s / 60 | 0) % 60)}:${p(s % 60)} ถึงปีใหม่` : 'มีจดหมายถึงคุณ'; if ($('cd').textContent !== t) $('cd').textContent = t; } tick(); setInterval(tick, 250);
+/* ---------- นับถอยหลัง ซองล็อกจนถึงเที่ยงคืนเวลาไทย ---------- */
+const NY = Date.parse('2027-01-01T00:00:00+07:00'), peek = new URLSearchParams(location.search).has('nino'); let skew = 0, was = null;
+const left = () => Math.ceil((NY - Date.now() - skew) / 1000), locked = () => !peek && left() > 0;
+async function sync() { try { const a = Date.now(), r = await fetch(location.pathname + '?t=' + a, { method: 'HEAD', cache: 'no-store' }), d = Date.parse(r.headers.get('date')), b = Date.now(); if (d && b - a < 5000) { const k = d + 500 - (a + b) / 2; skew = Math.abs(k) > 2000 ? k : 0; tick(); } } catch (e) {} } // เทียบกับเวลาของเว็บ เผื่อนาฬิกาเครื่องไม่ตรง
+function tick() {
+  const s = left(), k = locked(), p = n => String(n).padStart(2, '0'), v = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60];
+  if (s > 0) ['hh', 'mm', 'ss'].forEach((e, i) => { const t = p(v[i]); if ($(e).textContent !== t) $(e).textContent = t; });
+  $('ct').hidden = s <= 0; $('cd').hidden = s > 0;
+  if (k !== was) { document.body.classList.toggle('lock', k); $('go').textContent = k ? 'เปิดได้ตอนเที่ยงคืน' : 'เปิดจดหมาย'; if (was && !k) { $('em').textContent = 'เปิดได้แล้ว สวัสดีปีใหม่!'; hearts(); chime(); } was = k; }
+}
+tick(); setInterval(tick, 250); sync(); document.addEventListener('visibilitychange', () => document.hidden || sync());
 
 /* ---------- บันทึกเป็นรูป ---------- */
 const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
