@@ -51,7 +51,7 @@ function tick() {
   const s = left(), k = locked(), p = n => String(n).padStart(2, '0'), v = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60];
   if (s > 0) ['hh', 'mm', 'ss'].forEach((e, i) => { const t = p(v[i]); if ($(e).textContent !== t) $(e).textContent = t; });
   $('ct').hidden = s <= 0; $('cd').hidden = s > 0;
-  if (k !== was) { document.body.classList.toggle('lock', k); $('go').textContent = k ? 'เปิดได้ตอนเที่ยงคืน' : 'เปิดจดหมาย'; if (was && !k) { $('em').textContent = 'เปิดได้แล้ว สวัสดีปีใหม่!'; hearts(); chime(); } was = k; }
+  if (k !== was) { document.body.classList.toggle('lock', k); $('go').textContent = k ? 'เปิดได้ตอนเที่ยงคืน' : 'เปิดจดหมาย'; if (was && !k) { $('em').textContent = 'เปิดได้แล้ว Happy New Year!'; hearts(); chime(); } was = k; }
 }
 tick(); setInterval(tick, 250); sync(); document.addEventListener('visibilitychange', () => document.hidden || sync());
 
@@ -61,10 +61,10 @@ async function card(u) {
   const [bg, sh] = await Promise.all([pic('img/tall.jpg'), pic('img/sheet.webp')]), W = 1080, H = 1920, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k);
   const pw = 860, w = pw - 180; let z = 52, L; for (;; z -= 1) { L = lines(u.text, z, w); if (L.length * z * 1.72 < 900) break; } let ns = 84; const to = 'ถึง ' + u.name; ns = Math.min(ns, ns * w / tw(to, ns, 700)); const ph = 200 + ns * 1.5 + L.length * z * 1.72 + 190;
   x.translate(W / 2, H / 2 + 20); x.rotate(-.014); x.save(); x.shadowColor = 'rgba(120,40,60,.42)'; x.shadowBlur = 46; x.shadowOffsetX = 16; x.shadowOffsetY = 30; x.drawImage(sh, -pw / 2, -ph / 2, pw, ph); x.restore();
-  const l = -pw / 2 + 90, put = (s, z, y, wt, col, right) => { x.font = `${wt} ${z}px Mali`; x.fillStyle = col; x.fillText(s, right ? -l - tw(s, z, wt) : l, y); }; let y = -ph / 2 + 112; put('1 มกราคม 2570', 34, y, 500, '#2b3766', 1); y += ns * 1.3 + 8; put(to, ns, y, 700, '#d4213f'); y += z * 1.9; for (const s of L) { put(s, z, y, 500, '#2b3766'); y += z * 1.72; } put('จาก นีโน่', 58, y + 38, 700, '#2b3766', 1); return c;
+  const l = -pw / 2 + 90, put = (s, z, y, wt, col, right) => { x.font = `${wt} ${z}px Mali`; x.fillStyle = col; x.fillText(s, right ? -l - tw(s, z, wt) : l, y); }; let y = -ph / 2 + 112; put('1 January 2027', 34, y, 500, '#2b3766', 1); y += ns * 1.3 + 8; put(to, ns, y, 700, '#d4213f'); y += z * 1.9; for (const s of L) { put(s, z, y, 500, '#2b3766'); y += z * 1.72; } put('จาก นีโน่', 58, y + 38, 700, '#2b3766', 1); return c;
 }
 let file = null;
-$('save').onclick = async () => { const b = $('save'); b.disabled = true; try { const c = await card(cur), bl = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); file = new File([bl], 'newyear-letter-2570.jpg', { type: 'image/jpeg' }); $('im').src = c.toDataURL('image/jpeg', .92); $('sv').showModal(); } finally { b.disabled = false; } };
+$('save').onclick = async () => { const b = $('save'); b.disabled = true; try { const c = await card(cur), bl = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); file = new File([bl], 'newyear-letter-2027.jpg', { type: 'image/jpeg' }); $('im').src = c.toDataURL('image/jpeg', .92); $('sv').showModal(); } finally { b.disabled = false; } };
 $('sh').onclick = async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { return; } const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); };
 $('cx').onclick = () => $('sv').close();
 
