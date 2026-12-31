@@ -36,8 +36,8 @@ function fit(write) { // ย่อตัวหนังสือจนพอด�
 }
 function hearts() { if (calm) return; const b = $('seal').getBoundingClientRect(); for (let i = 0; i < 12; i++) { const h = document.createElement('i'), a = -Math.PI / 2 + (i / 11 - .5) * 2.7, r = 70 + Math.random() * 70; h.className = 'h'; h.style.left = b.x + b.width / 2 - 7 + 'px'; h.style.top = b.y + b.height / 2 - 7 + 'px'; if (i % 3) h.style.background = i % 3 === 1 ? '#f28a99' : '#fffdf8'; document.body.append(h); h.animate([{ transform: 'scale(.3)' }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * r * 1.3}px,${Math.sin(a) * r + 150}px) rotate(${(Math.random() - .5) * 220}deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 400, easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => h.remove(); } }
 $('f').onsubmit = async e => {
-  e.preventDefault(); if (state !== 'ask') return; if (locked()) { audio(); $('em').textContent = norm($('in').value) ? 'เขียนชื่อไว้แล้ว รอเที่ยงคืนนะ' : 'รอเที่ยงคืนก่อนนะ เขียนชื่อไว้รอได้เลย'; if (!calm) $('env').animate([0, -5, 5, -3, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), 380); return; } const nm = $('in').value.replace(/\s+/g, ' ').trim(); if (!norm(nm)) { $('em').textContent = 'เขียนชื่อเล่นบนซองก่อนนะ'; $('in').focus(); return; }
-  $('em').textContent = ''; audio(); $('in').blur(); state = 'wait'; const [u] = await Promise.all([wish(nm), document.fonts.load('500 20px Mali', 'กa').catch(() => {}), document.fonts.load('700 30px Mali', 'ก' + nm).catch(() => {})]); wc.clear(); cur = u;
+  e.preventDefault(); if (state !== 'ask') return; if (locked()) { audio(); if (norm(nmNow())) visit(nmNow()); $('em').textContent = norm($('in').value) ? 'เขียนชื่อไว้แล้ว รอเที่ยงคืนนะ' : 'รอเที่ยงคืนก่อนนะ เขียนชื่อไว้รอได้เลย'; if (!calm) $('env').animate([0, -5, 5, -3, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), 380); return; } const nm = $('in').value.replace(/\s+/g, ' ').trim(); if (!norm(nm)) { $('em').textContent = 'เขียนชื่อเล่นบนซองก่อนนะ'; $('in').focus(); return; }
+  $('em').textContent = ''; audio(); $('in').blur(); state = 'wait'; const [u] = await Promise.all([wish(nm), document.fonts.load('500 20px Mali', 'กa').catch(() => {}), document.fonts.load('700 30px Mali', 'ก' + nm).catch(() => {})]); wc.clear(); cur = u; visit(nm, 1);
   hearts(); chime(); set('open'); await wait(1750); $('nm').textContent = 'ถึง ' + cur.name; $('rd').hidden = false; fit(true); set('read');
 };
 $('again').onclick = () => { cur = null; $('rd').hidden = true; $('in').value = ''; set('ask'); setTimeout(() => $('in').focus(), 500); };
@@ -54,6 +54,22 @@ function tick() {
   if (k !== was) { document.body.classList.toggle('lock', k); $('go').textContent = k ? 'เปิดได้ตอนเที่ยงคืน' : 'เปิดจดหมาย'; if (was && !k) { $('em').textContent = 'เปิดได้แล้ว Happy New Year!'; hearts(); chime(); } was = k; }
 }
 tick(); setInterval(tick, 250); sync(); document.addEventListener('visibilitychange', () => document.hidden || sync());
+
+/* ---------- กล่องจดหมายของนีโน่: จดว่าใครเข้ามา และรับคำอวยพรกลับ ---------- */
+const BOX = 'https://script.google.com/macros/s/AKfycbzxF8MhpO5UeJr0ayhrFVknLztTek5rNQf35hTYSWFDmDIWZ6ao_lGvp8PXpM6PbplYuQ/exec', TAG = '2027 '; // ใช้กล่องเดียวกับการ์ดคริสต์มาส แยกด้วยคำนำหน้าชื่อ
+async function post(b) { const a = new AbortController(), t = setTimeout(() => a.abort(), 30000); try { return await (await fetch(BOX, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), signal: a.signal })).json(); } finally { clearTimeout(t); } }
+const nmNow = () => $('in').value.replace(/\s+/g, ' ').trim(), been = new Set();
+function visit(n, opened) { const k = n + (opened ? 1 : 0); if (peek || been.has(k)) return; been.add(k); post({ a: 'visit', n: TAG + n }).catch(() => {}); }
+let writer = '', wid = '';
+$('wt').oninput = () => { wid = ''; $('we').textContent = ''; $('ws').disabled = false; $('ws').textContent = 'ส่งถึงนีโน่'; };
+$('wb').onclick = () => { if (writer !== cur.name) { writer = cur.name; $('wt').value = ''; $('wt').oninput(); } $('wn').textContent = 'จาก ' + writer; $('we').textContent = ''; $('wd').showModal(); $('wt').focus(); };
+$('wc').onclick = () => $('wd').close();
+$('wf').onsubmit = async e => {
+  e.preventDefault(); const t = $('wt').value.trim().replace(/\n{3,}/g, '\n\n'), b = $('ws'); if (!t) { $('we').textContent = 'เขียนคำอวยพรก่อนนะ'; $('wt').focus(); return; } if (b.disabled) return;
+  wid = wid || Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, '0')).join(''); const id = wid; b.disabled = true; $('wt').readOnly = true; b.textContent = 'กำลังส่ง…'; $('we').textContent = '';
+  let ok = false; try { ok = (await post({ a: 'send', n: TAG + writer, t, id })).ok; } catch (x) {}
+  $('wt').readOnly = false; if (id !== wid) return; b.disabled = ok; b.textContent = ok ? 'ส่งแล้ว' : 'ส่งถึงนีโน่'; $('we').textContent = ok ? 'ส่งถึงนีโน่แล้ว ขอบคุณนะ' : 'ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่'; if (ok) chime();
+};
 
 /* ---------- บันทึกเป็นรูป ---------- */
 const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });

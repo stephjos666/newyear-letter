@@ -72,6 +72,8 @@ body[data-s=read] #desk{transform:translateY(70vh);opacity:0;pointer-events:none
 #sv{border:0;padding:16px;border-radius:16px;background:#fffdf8;color:inherit;text-align:center;max-width:min(92vw,420px);max-height:96dvh}#sv::backdrop{background:rgba(70,20,40,.6)}
 #sv img{display:block;margin:0 auto;max-width:100%;max-height:calc(96dvh - 170px);border-radius:6px;-webkit-touch-callout:default}
 #sv p{margin:8px 0}#sv div{display:flex;gap:10px;justify-content:center}#sv .b{font-size:16px;padding:0 18px}
+#act{gap:clamp(7px,2.4vw,12px)}#act .b{padding:0 clamp(10px,3.2vw,24px);font-size:clamp(15px,4.4vw,18px)}
+#wd{border:0;padding:22px 24px 20px;border-radius:4px;background:#fffdf8;color:inherit;width:min(92vw,430px)}#wd::backdrop{background:rgba(70,20,40,.6)}#wd h2{margin:0 0 8px;font-size:27px;line-height:1.4;color:var(--red)}#wt{display:block;width:100%;border:0;border-radius:0;resize:none;padding:0 2px;font:500 18px/34px Mali,"Noto Sans Thai",sans-serif;color:inherit;background:repeating-linear-gradient(transparent 0 32px,#e6b9bf 32px 33px,transparent 33px 34px) local}#wt:focus{outline:2px solid var(--ink);outline-offset:4px}#wt::placeholder{color:#686f8f;opacity:1}#wn{margin:10px 0 0;text-align:right;font-size:20px;font-weight:700;overflow-wrap:anywhere}#we{margin:4px 0 10px;min-height:27px;font-size:16px}#wf div{display:flex;gap:10px;justify-content:center}
 #rl{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden}#rl span{position:absolute;white-space:pre}
 @media(max-height:600px) and (min-height:481px){#desk{--w:40vh}#go{margin-top:14px}}
 @media(min-width:700px) and (min-height:481px){#desk{--w:min(430px,52vh);padding-top:0}}
@@ -89,13 +91,14 @@ body[data-s=read] #desk{transform:translateY(70vh);opacity:0;pointer-events:none
     <div id="env"><img src="img/back.webp" alt=""><img id="pap" src="img/sheet.webp" alt=""><img id="posy" src="img/posy.webp" alt=""><img id="frt" src="img/front.webp" alt="">
       <div id="flap"><img src="img/flapin.webp" alt=""></div>
       <button id="seal" aria-label="แกะตราหัวใจ เปิดจดหมาย"></button>
-      <label id="to"><span>ถึง</span><input id="in" maxlength="24" placeholder="เขียนชื่อเล่น" enterkeyhint="go"></label></div>
+      <label id="to"><span>ถึง</span><input id="in" maxlength="19" placeholder="เขียนชื่อเล่น" enterkeyhint="go"></label></div>
     <button id="go" class="b r">เปิดจดหมาย</button><p id="em" aria-live="polite"></p>
   </form></section>
   <section id="rd" hidden><article id="let"><p id="dt">1 January 2027</p><h2 id="nm"></h2><p id="tx"></p><p id="fr">จาก นีโน่</p></article>
-    <div id="act"><button class="b r" id="save">บันทึกเป็นรูป</button><button class="b" id="again">เขียนชื่ออื่น</button></div></section>
+    <div id="act"><button class="b r" id="wb">อวยพรกลับ</button><button class="b" id="save">บันทึกรูป</button><button class="b" id="again">เปลี่ยนชื่อ</button></div></section>
 </main>
 <dialog id="yt" aria-labelledby="yh"><h2 id="yh">เพลงพระราชนิพนธ์ พรปีใหม่</h2><div id="vd"></div><div><a class="b" href="https://www.youtube.com/watch?v=-ZoRz7bkd_Q" target="_blank" rel="noopener">เปิดใน YouTube</a><button class="b r" id="yx">ปิด</button></div></dialog>
+<dialog id="wd" aria-labelledby="wh"><form id="wf"><h2 id="wh">ถึง นีโน่</h2><textarea id="wt" rows="5" maxlength="160" placeholder="เขียนคำอวยพรสั้นๆ" aria-label="คำอวยพรถึงนีโน่"></textarea><p id="wn"></p><p id="we" aria-live="polite"></p><div><button class="b r" id="ws">ส่งถึงนีโน่</button><button type="button" class="b" id="wc">ปิด</button></div></form></dialog>
 <dialog id="sv"><img id="im" alt="จดหมายปีใหม่"><p>กดค้างที่รูปเพื่อบันทึก</p><div><button class="b r" id="sh">แชร์หรือบันทึก</button><button class="b" id="cx">ปิด</button></div></dialog>
 <script>
 /*WISHES*/

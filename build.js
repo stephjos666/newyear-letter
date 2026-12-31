@@ -11,3 +11,4 @@ for (const x of JSON.parse(rd('specials.json'))) for (const n of x.names) {
 const sorted = Object.fromEntries(Object.entries(sp).sort());
 let h = rd('src/page.html'); for (const [k, v] of [['/*URL*/', 'https://stephjos666.github.io/newyear-letter/'], ['/*FONTS*/', fonts], ['/*WISHES*/', rd('src/wishes.js')], ['/*SPECIAL*/{}', JSON.stringify(sorted)], ['/*APP*/', rd('src/app.js')]]) h = h.replace(k, () => v);
 fs.writeFileSync(D + 'index.html', h); console.log(h.length, 'names', Object.keys(sp).length);
+fs.writeFileSync(D + 'inbox.html', rd('src/inbox.html').replace('/*FONTS*/', () => fonts));
