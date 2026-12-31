@@ -78,4 +78,8 @@ function music() { if (!ac || ac.state !== 'running' || document.hidden) return;
 setInterval(music, 200);
 function mu() { $('mu').textContent = on ? 'เพลง เปิด' : 'เพลง ปิด'; $('mu').setAttribute('aria-pressed', on); }
 $('mu').onclick = () => { on = ac || !on ? !on : on; audio(); if (ac) bus.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .06); mem('music', on ? 1 : 0); mu(); }; mu();
+// พรปีใหม่ เล่นจาก YouTube โหลดเมื่อกดเท่านั้น และพักเสียงกล่องดนตรีไว้
+const hush = q => ac && bus.gain.setTargetAtTime(q || !on ? 0 : .8, ac.currentTime, .06);
+$('ny').onclick = () => { hush(1); const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/-ZoRz7bkd_Q?autoplay=1&playsinline=1&rel=0'; f.title = 'เพลงพระราชนิพนธ์ พรปีใหม่'; f.allow = 'autoplay; encrypted-media; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true; $('vd').replaceChildren(f); $('yt').showModal(); };
+$('yt').onclose = () => { $('vd').replaceChildren(); hush(); }; $('yx').onclick = () => $('yt').close();
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
