@@ -102,12 +102,13 @@ def rounded(P, r=.05, n=6):
         for k in range(n + 1): t = k / n; out_.append(tuple(p * (1-t)**2 + b * 2*t*(1-t) + q * t*t))
     return out_
 w2, h2 = EW / 2, EH / 2
-if what in ('tall', 'wide'):
+if what in ('tall', 'wide', 'plain'):
     import numpy as np
-    cl = mat('linen', '#fff3ee', .94, .2, spec=.1, bump='linen', vary=('#fdeae4', 1.6), ging='#f0a3ab'); LX, LY = (3.4, 5.4) if what == 'tall' else (6.6, 4.4)
+    cl = mat('linen', '#fff3ee', .94, .2, spec=.1, bump='linen', vary=('#fdeae4', 1.6), ging='#f0a3ab'); LX, LY = (3.4, 5.4) if what == 'tall' else (6.6, 6.6) if what == 'plain' else (6.6, 4.4)
     def f(u, v): x, y = (u - .5) * LX, (v - .5) * LY; p = Vector((x * .55 + 3, y * .4 + x * .22, 1)); z = .16 * noise.fractal(p, .9, 2.1, 3); z += .055 * abs(noise.noise(Vector((x * 1.1 + y * .8, (y - x * .6) * .35, 4)))) ; return Vector((x, y, z * .75 - .09))
     grid('cloth', 1, 1, 260, 260, f, cl, sub=1)
-    if what == 'tall':
+    if what == 'plain': cam(4.4, 4.4)
+    elif what == 'tall':
         cam(2.4, 4.8 if RH / RW >= 2 else 2.4 * RH / RW)
         leafy((-1.32, 1.35, .05), 1.05, 1.5, 3); sprig((-1.5, 1.62, .06), .25, 1.75, 11); sprig((-1.25, 2.6, .08), -.62, 1.3, 12); rose((-.86, 1.93, .1), .33, '#f2556a', '#d93a55', (.35, -.3, 0), 1); rose((-.28, 2.2, .07), .25, '#ffc9a8', '#f7a98c', (-.2, .4, 1), 2)
         sprig((1.4, -2.35, .06), 2.55, 1.5, 21); leafy((1.35, -1.55, .04), 3.95, 1.25, 8); rose((.83, -2.0, .08), .28, '#ffd9dc', '#f9b7c0', (-.3, -.35, 2), 3)
@@ -129,6 +130,11 @@ else:
         def f(u, v):
             t = u * 6.28318; x, y = hp(t); wob = 1 + .018 * math.sin(3 * t + ph[0]) + .012 * math.sin(5 * t + ph[1]); r = v * wob; z = .085 * (1 - v ** 3.2) ** .5; z -= .012 * math.exp(-((v - .74) / .035) ** 2); return Vector((x * r, y * r, z + .004 * noise.noise(Vector((x * r * 9, y * r * 9, 2)))))
         grid('s', 1, 1, 200, 90, f, red, sub=0)
+    if what == 'posy': # ช่อดอกไม้ที่ล้นออกจากซอง ก้านอยู่ล่างกลางภาพ
+        cam(3.2, 3.2 * RH / RW)
+        for i, (x, an, L) in enumerate([(-.42, 2.3, 1.45), (-.2, 1.93, 1.6), (0, 1.57, 1.6), (.2, 1.22, 1.6), (.42, .85, 1.45), (-.55, 2.7, 1.05), (.55, .45, 1.05)]): sprig((x, -.95, .02 + .012 * i), an, L, 31 + i)
+        for i, (x, an, L) in enumerate([(-.5, 2.45, 1.25), (.5, .7, 1.25), (-.2, 2.05, 1.4), (.3, 1.1, 1.4)]): leafy((x, -.9, .05), an, L, 41 + i)
+        for i, (x, y, r, c, d, t) in enumerate([(-.62, -.2, .29, '#ffd9dc', '#f9b7c0', (-.1, -.35, 0)), (.64, -.16, .28, '#ffc9a8', '#f7a98c', (-.1, .35, 1)), (-.3, .2, .24, '#ffc9a8', '#f7a98c', (-.35, -.2, 2)), (.34, .24, .25, '#ffd9dc', '#f9b7c0', (-.35, .2, 3)), (.0, -.2, .37, '#f2556a', '#d93a55', (-.2, 0, .5))]): rose((x, y, .16 + .02 * i), r, c, d, t, 51 + i)
     if what == 'sheet': # กระดาษจดหมายขอบฉีก
         cam(2.1, 2.1 * RH / RW); W_, H_ = 2.0, 2.1 * RH / RW - .1; r0 = random.Random(9); P = []
         def side(a, b, n):
