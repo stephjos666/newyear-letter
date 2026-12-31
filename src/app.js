@@ -1,0 +1,73 @@
+const $ = i => document.getElementById(i), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, calm ? 10 : ms));
+let state = 'ask', cur = null; const set = s => { state = document.body.dataset.s = s; };
+/* ---------- ความกว้างข้อความ วัดจากตัวหนังสือจริงบนหน้า ---------- */
+const ruler = $('rl').firstChild, wc = new Map();
+const tw = (s, z, wt = 500) => { const k = wt + '/' + z + s; if (!wc.has(k)) { ruler.style.font = `${wt} ${z}px Mali`; ruler.textContent = s; wc.set(k, ruler.getBoundingClientRect().width); } return wc.get(k); };
+document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { wc.clear(); if (cur) fit(); });
+function lines(s, z, w) { // ตัดบรรทัดภาษาไทยตามคำ เลือกจุดที่มีช่องว่างก่อน
+  const seg = window.Intl && Intl.Segmenter ? x => Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(x), a => a.segment) : x => x.split(/(\s+)/), out = [];
+  for (const p of s.split('\n')) {
+    const k = seg(p), n = k.length, best = [[0, 0]], full = tw(p, z), goal = Math.min(w, full / Math.ceil(full / w) * 1.03);
+    for (let j = 1; j <= n; j++) for (let i = j - 1; i >= 0; i--) { const l = tw(k.slice(i, j).join('').trim(), z); if (l > w && i < j - 1) break; if (!best[i]) continue; const v = best[i][0] + ((goal - l) / w) ** 2 + .02 + (j < n && k[j].trim() && k[j - 1].trim() ? .9 : 0) + (j < n && k[j].trim() === 'ๆ' ? 9 : 0) + (j < n && k[j].trim() && /^(ความ|การ|ของ|ที่|และ|ให้|ขอ|แบบ|พี่|เรื่อง|วัน|ไม่|คน|ใน|หลาย|รอบ)$/.test(k[j - 1]) ? 3 : 0) + (j < n && /^(นี้|นั้น|นะ|เลย|ไว้|ไป|บ้าง|เนอะ|ตัว)$/.test(k[j]) ? 3 : 0); if (!best[j] || v < best[j][0]) best[j] = [v, i]; }
+    const r = []; for (let j = n; j > 0; j = best[j][1]) r.unshift(k.slice(best[j][1], j).join('').trim()); out.push(...r.filter(Boolean));
+  }
+  return out;
+}
+
+/* ---------- ชื่อกับข้อความ ---------- */
+const norm = s => s.normalize('NFC').toLowerCase().replace(/[\s.\-_~!'"’]+/g, ''), b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('nl_' + k)); localStorage.setItem('nl_' + k, JSON.stringify(v)); } catch (e) {} return null; };
+async function special(n) { // ข้อความเฉพาะคนเข้ารหัสด้วยชื่อ เปิดได้เมื่อพิมพ์ชื่อตรง
+  if (!window.crypto || !crypto.subtle) return null; const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(n), 'PBKDF2', false, ['deriveBits']), b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('nino-newyear-2027'), iterations: 60000 }, k, 384));
+  const m = SPECIAL[Array.from(b.slice(0, 16), x => x.toString(16).padStart(2, '0')).join('')]; if (!m) return null; const a = await crypto.subtle.importKey('raw', b.slice(16), 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(m.iv) }, a, b64(m.d)))).text;
+}
+function any() { let u = mem('used') || []; if (u.length >= WISHES.length) u = u.slice(-1); const f = WISHES.map((_, i) => i).filter(i => !u.includes(i)), i = f[Math.random() * f.length | 0]; mem('used', [...u, i]); return WISHES[i]; }
+async function wish(nm) { // พิมพ์ชื่อเดิมซ้ำ สลับข้อความเฉพาะคนกับข้อความทั่วไป
+  const n = norm(nm), base = n.replace(/^(พี่|น้อง)(?=.)/, ''); let s = null; for (const v of new Set([n, base])) if (!s) try { s = await special(v); } catch (e) {}
+  if (!s) return { name: nm, text: any() }; const seen = mem('seen') || {}, c = seen[base] || 0; seen[base] = c + 1; mem('seen', seen); return c % 2 ? { name: nm, text: any() } : { name: nm, text: s, special: true };
+}
+
+/* ---------- เปิดซอง ---------- */
+function fit(write) { // ย่อตัวหนังสือจนพอดีกระดาษ
+  const m = $('let'), x = $('tx'), cs = getComputedStyle(m), w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), room = parseFloat(cs.maxHeight) || innerHeight - 96; let z = cl(innerHeight * .0275, 17, 23);
+  for (;; z -= .5) { x.style.fontSize = z + 'px'; x.replaceChildren(...lines(cur.text, z, w - 2).map((l, i) => { const s = document.createElement('span'); s.textContent = l; if (write && !calm) { s.className = 'w'; s.style.animationDelay = 1 + i * .5 + 's'; } return s; })); if (m.scrollHeight <= room + 1 || z <= 13.5) break; }
+  const n = x.children.length; for (const [e, d] of [[$('nm'), .4], [$('fr'), 1.1 + n * .5]]) { e.className = write && !calm ? 'w' : ''; e.style.animationDelay = d + 's'; }
+}
+function hearts() { if (calm) return; const b = $('seal').getBoundingClientRect(); for (let i = 0; i < 12; i++) { const h = document.createElement('i'), a = -Math.PI / 2 + (i / 11 - .5) * 2.7, r = 70 + Math.random() * 70; h.className = 'h'; h.style.left = b.x + b.width / 2 - 7 + 'px'; h.style.top = b.y + b.height / 2 - 7 + 'px'; if (i % 3) h.style.background = i % 3 === 1 ? '#f28a99' : '#fffdf8'; document.body.append(h); h.animate([{ transform: 'scale(.3)' }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * r * 1.3}px,${Math.sin(a) * r + 150}px) rotate(${(Math.random() - .5) * 220}deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 400, easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => h.remove(); } }
+$('f').onsubmit = async e => {
+  e.preventDefault(); if (state !== 'ask') return; const nm = $('in').value.replace(/\s+/g, ' ').trim(); if (!norm(nm)) { $('em').textContent = 'เขียนชื่อเล่นบนซองก่อนนะ'; $('in').focus(); return; }
+  $('em').textContent = ''; audio(); $('in').blur(); state = 'wait'; const [u] = await Promise.all([wish(nm), document.fonts.load('500 20px Mali', 'กa').catch(() => {}), document.fonts.load('700 30px Mali', 'ก' + nm).catch(() => {})]); wc.clear(); cur = u;
+  hearts(); chime(); set('open'); await wait(1750); $('nm').textContent = 'ถึง ' + cur.name; $('rd').hidden = false; fit(true); set('read');
+};
+$('again').onclick = () => { cur = null; $('rd').hidden = true; $('in').value = ''; set('ask'); setTimeout(() => $('in').focus(), 500); };
+addEventListener('resize', () => cur && state === 'read' && fit());
+
+/* ---------- นับถอยหลังถึงปีใหม่ ---------- */
+const NY = Date.parse('2027-01-01T00:00:00+07:00');
+function tick() { const s = Math.ceil((NY - Date.now()) / 1000), p = n => String(n).padStart(2, '0'), t = s > 0 && s < 86400 ? `อีก ${p(s / 3600 | 0)}:${p((s / 60 | 0) % 60)}:${p(s % 60)} ถึงปีใหม่` : 'มีจดหมายถึงคุณ'; if ($('cd').textContent !== t) $('cd').textContent = t; } tick(); setInterval(tick, 250);
+
+/* ---------- บันทึกเป็นรูป ---------- */
+const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function card(u) {
+  const [bg, sh] = await Promise.all([pic('img/tall.jpg'), pic('img/sheet.webp')]), W = 1080, H = 1920, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k);
+  const pw = 860, w = pw - 180; let z = 52, L; for (;; z -= 1) { L = lines(u.text, z, w); if (L.length * z * 1.72 < 900) break; } let ns = 84; const to = 'ถึง ' + u.name; ns = Math.min(ns, ns * w / tw(to, ns, 700)); const ph = 200 + ns * 1.5 + L.length * z * 1.72 + 190;
+  x.translate(W / 2, H / 2 + 20); x.rotate(-.014); x.save(); x.shadowColor = 'rgba(120,40,60,.42)'; x.shadowBlur = 46; x.shadowOffsetX = 16; x.shadowOffsetY = 30; x.drawImage(sh, -pw / 2, -ph / 2, pw, ph); x.restore();
+  const l = -pw / 2 + 90, put = (s, z, y, wt, col, right) => { x.font = `${wt} ${z}px Mali`; x.fillStyle = col; x.fillText(s, right ? -l - tw(s, z, wt) : l, y); }; let y = -ph / 2 + 112; put('1 มกราคม 2570', 34, y, 500, '#2b3766', 1); y += ns * 1.3 + 8; put(to, ns, y, 700, '#d4213f'); y += z * 1.9; for (const s of L) { put(s, z, y, 500, '#2b3766'); y += z * 1.72; } put('จาก นีโน่', 58, y + 38, 700, '#2b3766', 1); return c;
+}
+let file = null;
+$('save').onclick = async () => { const b = $('save'); b.disabled = true; try { const c = await card(cur), bl = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); file = new File([bl], 'newyear-letter-2570.jpg', { type: 'image/jpeg' }); $('im').src = c.toDataURL('image/jpeg', .92); $('sv').showModal(); } finally { b.disabled = false; } };
+$('sh').onclick = async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { return; } const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); };
+$('cx').onclick = () => $('sv').close();
+
+/* ---------- เพลง Auld Lang Syne ทำนองพื้นบ้านสกอต ตัวเลขคือจำนวนครึ่งจังหวะ ---------- */
+const TUNE = 'C42 F43F41F42A42 G43F41G42A42 F43F41A42C52 D56D52 C53A41A42F42 G43F41G42A42 F43D41D42C42 F46D52 C53A41A42F42 G43F41G42D52 C53A41A42C52 D56D52 C53A41A42F42 G43F41G42A42 F43D41D42C42 F48'.split(' '), CH = ['', 'FF', 'CC', 'FF', 'BB', 'FF', 'CC', 'BC', 'FF', 'FF', 'CC', 'FF', 'BB', 'FF', 'CC', 'BC', 'FF'], NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, LH = { F: [41, 48, 53, 57], C: [36, 43, 52, 58], B: [46, 53, 58, 62] }, Q = .37;
+let ac = null, bus, on = mem('music') !== 0, bar = 0, bt = 0; // เสียงกล่องดนตรี
+function audio() { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); bus = ac.createGain(); bus.gain.value = on ? .8 : 0; const cp = ac.createDynamicsCompressor(), n = ac.sampleRate * 1.8, b = ac.createBuffer(2, n, ac.sampleRate); bus.connect(cp); cp.connect(ac.destination); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; } const rv = ac.createConvolver(), v = ac.createGain(); rv.buffer = b; v.gain.value = .2; bus.connect(rv); rv.connect(v); v.connect(cp); bt = ac.currentTime + 1.9; } if (ac.state !== 'running') ac.resume(); }
+function key(m, t, v, z = 1.5) { const f = 440 * 2 ** ((m - 69) / 12), a = ac.createGain(); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(v, t + .004); a.gain.exponentialRampToValueAtTime(.0004, t + z); a.connect(bus); for (const [h, w, q] of [[1, 1, 1], [2, .16, .6], [4.02, .2, .22], [6.8, .06, .1]]) { const o = ac.createOscillator(), e = ac.createGain(); o.frequency.value = f * h; e.gain.setValueAtTime(w, t); e.gain.exponentialRampToValueAtTime(.0005, t + z * q); o.connect(e); e.connect(a); o.start(t); o.stop(t + z); } }
+function chime() { if (ac && on) [77, 81, 84, 89].forEach((m, i) => key(m, ac.currentTime + .05 + i * .09, .16)); }
+function music() { if (!ac || ac.state !== 'running' || document.hidden) return; if (bt < ac.currentTime) bt = ac.currentTime + .1; while (bt < ac.currentTime + 1) { let t = bt, len = 0; for (const x of TUNE[bar].match(/[A-G]\d\d/g)) { key(12 * (+x[1] + 2) + NOTE[x[0]], t, .24); t += x[2] * Q; len += +x[2]; } if (CH[bar]) [0, 1].forEach(h => LH[CH[bar][h]].forEach((m, i) => key(m + 12, bt + (h * 4 + i) * Q, i ? .06 : .1, 1.2))); bt += len * Q; bar = (bar + 1) % TUNE.length; if (!bar) bt += Q * 4; } }
+setInterval(music, 200);
+function mu() { $('mu').textContent = on ? 'เพลง เปิด' : 'เพลง ปิด'; $('mu').setAttribute('aria-pressed', on); }
+$('mu').onclick = () => { on = ac || !on ? !on : on; audio(); if (ac) bus.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .06); mem('music', on ? 1 : 0); mu(); }; mu();
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });

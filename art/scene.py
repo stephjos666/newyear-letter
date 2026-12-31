@@ -5,7 +5,7 @@ what, out, RW, RH, SP = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; C = S.collection; random.seed(7)
 def add(name, data): o = bpy.data.objects.new(name, data); C.objects.link(o); return o
 def srgb(h): v = [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]; return tuple((x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for x in v) + (1,)
-def mat(name, col, rough=.8, sheen=0, sss=0, spec=.3, coat=0, bump=None, vary=None, trans=0):
+def mat(name, col, rough=.8, sheen=0, sss=0, spec=.3, coat=0, bump=None, vary=None, trans=0, ging=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
     b.inputs['Base Color'].default_value = srgb(col); b.inputs['Roughness'].default_value = rough; b.inputs['Sheen Weight'].default_value = sheen; b.inputs['Subsurface Weight'].default_value = sss; b.inputs['Subsurface Radius'].default_value = (.05, .02, .01); b.inputs['Specular IOR Level'].default_value = spec; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .18
     tc = N.new('ShaderNodeTexCoord')
@@ -17,7 +17,12 @@ def mat(name, col, rough=.8, sheen=0, sss=0, spec=.3, coat=0, bump=None, vary=No
         hs = []; ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 7; mx = N.new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY_ADD'; mx.inputs[1].default_value = (.03, .03, 0); L.new(tc.outputs['Object'], ns.inputs['Vector']); L.new(ns.outputs['Color'], mx.inputs[0]); L.new(tc.outputs['Object'], mx.inputs[2])
         for d in 'XY': w = N.new('ShaderNodeTexWave'); w.bands_direction = d; w.inputs['Scale'].default_value = 27; w.inputs['Distortion'].default_value = 1.2; w.inputs['Detail Scale'].default_value = 3; L.new(mx.outputs[0], w.inputs['Vector']); hs.append(w)
         a = N.new('ShaderNodeMath'); a.operation = 'MAXIMUM'; L.new(hs[0].outputs['Fac'], a.inputs[0]); L.new(hs[1].outputs['Fac'], a.inputs[1]); u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .55; u.inputs['Distance'].default_value = .012; L.new(a.outputs[0], u.inputs['Height']); L.new(u.outputs[0], b.inputs['Normal'])
-        r2 = N.new('ShaderNodeMix'); r2.data_type = 'RGBA'; r2.blend_type = 'MULTIPLY'; r2.inputs[0].default_value = .3; L.new(b.inputs['Base Color'].links[0].from_socket, r2.inputs[6]); L.new(a.outputs[0], r2.inputs[7]); L.new(r2.outputs[2], b.inputs['Base Color'])
+        r2 = N.new('ShaderNodeMix'); r2.data_type = 'RGBA'; r2.blend_type = 'MULTIPLY'; r2.inputs[0].default_value = .16; src = b.inputs['Base Color'].links[0].from_socket
+        if ging: # ลายตารางทอ
+            sp = N.new('ShaderNodeSeparateXYZ'); L.new(mx.outputs[0], sp.inputs[0]); st = []
+            for ax in 'XY': md = N.new('ShaderNodeMath'); md.operation = 'PINGPONG'; md.inputs[1].default_value = .17; L.new(sp.outputs[ax], md.inputs[0]); gt = N.new('ShaderNodeMapRange'); gt.inputs[1].default_value = .083; gt.inputs[2].default_value = .087; L.new(md.outputs[0], gt.inputs[0]); st.append(gt)
+            sm = N.new('ShaderNodeMath'); sm.operation = 'ADD'; L.new(st[0].outputs[0], sm.inputs[0]); L.new(st[1].outputs[0], sm.inputs[1]); hf = N.new('ShaderNodeMath'); hf.operation = 'MULTIPLY'; hf.inputs[1].default_value = .5; L.new(sm.outputs[0], hf.inputs[0]); gx = N.new('ShaderNodeMix'); gx.data_type = 'RGBA'; gx.inputs[7].default_value = srgb(ging); L.new(hf.outputs[0], gx.inputs[0]); L.new(src, gx.inputs[6]); src = gx.outputs[2]
+        L.new(src, r2.inputs[6]); L.new(a.outputs[0], r2.inputs[7]); L.new(r2.outputs[2], b.inputs['Base Color'])
     if bump == 'petal': n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 14; n.inputs['Detail'].default_value = 5; u = N.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .35; u.inputs['Distance'].default_value = .02; L.new(n.outputs['Fac'], u.inputs['Height']); L.new(u.outputs[0], b.inputs['Normal'])
     if trans: b.inputs['Transmission Weight'].default_value = 0; 
     return m
@@ -67,7 +72,7 @@ def sprig(at, ang, L, seed): # ดอกยิปโซ
                 if rr.random() < .82: branch(pts[i], aa + sg * rr.uniform(.35, .8), l * rr.uniform(.28, .45), r * .6, dep - 1)
     branch(at, ang, L, .0085, 2)
 def leafy(at, ang, L, seed): # ใบยูคาลิปตัส
-    rr = random.Random(seed); m = bpy.data.materials.get('euc') or mat('euc', '#7f9180', .6, .3, .05, .3, vary=('#5f7566', 4)); pts = [Vector(at)]; a = ang
+    rr = random.Random(seed); m = bpy.data.materials.get('euc') or mat('euc', '#9cb89a', .6, .3, .05, .3, vary=('#7fa184', 4)); pts = [Vector(at)]; a = ang
     for i in range(9): a += rr.uniform(-.05, .12); pts.append(pts[-1] + Vector((math.cos(a) * L / 9, math.sin(a) * L / 9, .012 if i < 5 else -.004)))
     tube(pts, .011, mat('es', '#8a6a55', .6), .4)
     for i in range(1, 10):
@@ -78,16 +83,16 @@ def leafy(at, ang, L, seed): # ใบยูคาลิปตัส
 
 # ---------- แสงหน้าต่างผ่านใบไม้ ----------
 def lights(gobo=True):
-    w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.62, .7, .95, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .32
-    s = bpy.data.lights.new('sun', 'SUN'); s.energy = 4.3; s.angle = .035; s.color = (1, .82, .62); o = add('sun', s); d = Vector((-.95, .75, 1.05)).normalized(); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.8, .84, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
+    s = bpy.data.lights.new('sun', 'SUN'); s.energy = 4.3; s.angle = .05; s.color = (1, .9, .76); o = add('sun', s); d = Vector((-.95, .75, 1.05)).normalized(); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     if gobo:
         rr = random.Random(5); m = mat('g', '#000000'); 
-        for i in range(120):
+        for i in range(70):
             a = rr.uniform(0, 6.28); t = rr.random(); cx, cy = rr.choice([(-1.7, 2.1), (.4, 2.5), (1.6, .3), (-1.9, -1.4), (1.7, -2.2)]); p = Vector((cx + rr.gauss(0, .55), cy + rr.gauss(0, .55), 0)) + d * rr.uniform(5, 7); z = rr.uniform(.18, .42); e, f2 = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)); g = mesh('gb', [p, p + e * z + f2 * z * .3, p + e * z * 2.1, p + e * z - f2 * z * .3], [(0, 1, 2, 3)], m); g.visible_camera = False
 def cam(w, h, x=0, y=0):
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(w, h); o = add('c', c); o.location = (x, y, 9); S.camera = o
 EW, EH, TIP = 2.12, 1.62, .9  # ซอง และระยะยอดฝาซอง
-def paper(): return mat('env', '#fbeadb', .86, .1, bump='paper', vary=('#f6e0cf', 2.2))
+def paper(): return mat('env', '#fffaf5', .86, .1, bump='paper', vary=('#fff3ec', 2.2))
 def flat(name, P, m, z=0, bev=.012): # แผ่นกระดาษ ขอบหนานิดหน่อย
     d = bpy.data.meshes.new(name); n = len(P); d.from_pydata([(x, y, z) for x, y in P], [], [tuple(range(n))]); d.materials.append(m); o = add(name, d); k = o.modifiers.new('t', 'SOLIDIFY'); k.thickness = .009; k.offset = 1; b = o.modifiers.new('b', 'BEVEL'); b.width = .004; b.segments = 2; return o
 def rounded(P, r=.05, n=6):
@@ -99,41 +104,37 @@ def rounded(P, r=.05, n=6):
 w2, h2 = EW / 2, EH / 2
 if what in ('tall', 'wide'):
     import numpy as np
-    cl = mat('linen', '#6b3540', .94, .3, spec=.1, bump='linen', vary=('#592a35', 1.6)); LX, LY = (3.4, 5.4) if what == 'tall' else (6.6, 4.4)
+    cl = mat('linen', '#fff3ee', .94, .2, spec=.1, bump='linen', vary=('#fdeae4', 1.6), ging='#f0a3ab'); LX, LY = (3.4, 5.4) if what == 'tall' else (6.6, 4.4)
     def f(u, v): x, y = (u - .5) * LX, (v - .5) * LY; p = Vector((x * .55 + 3, y * .4 + x * .22, 1)); z = .16 * noise.fractal(p, .9, 2.1, 3); z += .055 * abs(noise.noise(Vector((x * 1.1 + y * .8, (y - x * .6) * .35, 4)))) ; return Vector((x, y, z * .75 - .09))
     grid('cloth', 1, 1, 260, 260, f, cl, sub=1)
     if what == 'tall':
         cam(2.4, 4.8 if RH / RW >= 2 else 2.4 * RH / RW)
-        leafy((-1.32, 1.35, .05), 1.05, 1.5, 3); sprig((-1.5, 1.62, .06), .25, 1.75, 11); sprig((-1.25, 2.6, .08), -.62, 1.3, 12); rose((-.86, 1.93, .1), .33, '#a8323f', '#7a1d2c', (.35, -.3, 0), 1); rose((-.28, 2.2, .07), .25, '#d98c85', '#c26a68', (-.2, .4, 1), 2)
-        sprig((1.4, -2.35, .06), 2.55, 1.5, 21); leafy((1.35, -1.55, .04), 3.95, 1.25, 8); rose((.83, -2.0, .08), .28, '#d98c85', '#bf6664', (-.3, -.35, 2), 3)
+        leafy((-1.32, 1.35, .05), 1.05, 1.5, 3); sprig((-1.5, 1.62, .06), .25, 1.75, 11); sprig((-1.25, 2.6, .08), -.62, 1.3, 12); rose((-.86, 1.93, .1), .33, '#f2556a', '#d93a55', (.35, -.3, 0), 1); rose((-.28, 2.2, .07), .25, '#ffc9a8', '#f7a98c', (-.2, .4, 1), 2)
+        sprig((1.4, -2.35, .06), 2.55, 1.5, 21); leafy((1.35, -1.55, .04), 3.95, 1.25, 8); rose((.83, -2.0, .08), .28, '#ffd9dc', '#f9b7c0', (-.3, -.35, 2), 3)
     else:
         cam(5.2, 5.2 * RH / RW)
-        leafy((-2.75, .35, .05), 1.15, 1.6, 3); sprig((-2.8, .7, .06), .3, 1.9, 11); sprig((-2.5, 1.75, .08), -.9, 1.6, 12); rose((-2.0, .92, .1), .36, '#a8323f', '#7a1d2c', (.35, -.3, 0), 1); rose((-1.42, 1.25, .07), .27, '#d98c85', '#c26a68', (-.2, .4, 1), 2)
-        sprig((2.75, -1.5, .06), 2.5, 1.7, 21); leafy((2.7, -.75, .04), 3.95, 1.3, 8); rose((1.98, -1.02, .08), .31, '#d98c85', '#bf6664', (-.3, -.35, 2), 3)
+        leafy((-2.75, .35, .05), 1.15, 1.6, 3); sprig((-2.8, .7, .06), .3, 1.9, 11); sprig((-2.5, 1.75, .08), -.9, 1.6, 12); rose((-2.0, .92, .1), .36, '#f2556a', '#d93a55', (.35, -.3, 0), 1); rose((-1.42, 1.25, .07), .27, '#ffc9a8', '#f7a98c', (-.2, .4, 1), 2)
+        sprig((2.75, -1.5, .06), 2.5, 1.7, 21); leafy((2.7, -.75, .04), 3.95, 1.3, 8); rose((1.98, -1.02, .08), .31, '#ffd9dc', '#f9b7c0', (-.3, -.35, 2), 3)
     lights()
 else:
     S.render.film_transparent = True; m = paper(); cam(EW * 1.04, EW * 1.04 * RH / RW)
     if what == 'back': # ด้านในซอง บุลายดอก
-        flat('b', rounded([(-w2, -h2), (w2, -h2), (w2, h2), (-w2, h2)], .03), mat('liner', '#6a2a36', .85, bump='paper', vary=('#74323e', 5)))
+        flat('b', rounded([(-w2, -h2), (w2, -h2), (w2, h2), (-w2, h2)], .03), mat('liner', '#f2808f', .85, bump='paper', vary=('#ee7686', 5)))
     if what == 'front': # หน้าซองสามพับ
         flat('l', rounded([(-w2, -h2), (.02, -.02), (-w2, h2)], .035), m); flat('r', rounded([(w2, -h2), (w2, h2), (-.02, -.02)], .035), m, .002); flat('bt', rounded([(-w2 + .005, -h2), (w2 - .005, -h2), (0, .12)], .06), m, .016)
     if what == 'flap': flat('f', rounded([(-w2, h2), (0, h2 - TIP - .06), (w2, h2)], .07), m, .03)
     if what == 'seal':
-        cam(.62, .62); r0 = random.Random(3); ph = [r0.uniform(0, 6) for _ in range(5)]; red = mat('wax', '#8a1626', .3, 0, .06, .5, .35)
-        def edge(a): return .215 + .012 * math.sin(3 * a + ph[0]) + .009 * math.sin(5 * a + ph[1]) + .006 * math.sin(8 * a + ph[2])
-        def heart(x, y): x *= 1.16; y = y * 1.16 + .012; k = .085; X, Y = x / k, y / k; return (X * X + Y * Y - 1) ** 3 - X * X * Y ** 3
+        cam(.62, .62); r0 = random.Random(3); ph = [r0.uniform(0, 6) for _ in range(5)]; red = mat('wax', '#e0213f', .2, 0, .05, .5, .8)
+        def hp(t): x = 16 * math.sin(t) ** 3; y = 13 * math.cos(t) - 5 * math.cos(2*t) - 2 * math.cos(3*t) - math.cos(4*t); return x * .0148, (y + 2.3) * .0150
         def f(u, v):
-            a = u * 6.28318; r = v * edge(a); x, y = r * math.cos(a), r * math.sin(a); e = v; z = .055 * (1 - max(0, (e - .8) / .2) ** 2.4) ** .5 if e < 1 else 0
-            if r < .158: z -= .02 * min(1, (.158 - r) / .012); hv = heart(x, y); z += .024 * min(1, max(0, -hv) ** .3333 * 2.4)
-            else: z += .006 * noise.noise(Vector((x * 14, y * 14, 2)))
-            return Vector((x, y, z))
+            t = u * 6.28318; x, y = hp(t); wob = 1 + .018 * math.sin(3 * t + ph[0]) + .012 * math.sin(5 * t + ph[1]); r = v * wob; z = .085 * (1 - v ** 3.2) ** .5; z -= .012 * math.exp(-((v - .74) / .035) ** 2); return Vector((x * r, y * r, z + .004 * noise.noise(Vector((x * r * 9, y * r * 9, 2)))))
         grid('s', 1, 1, 200, 90, f, red, sub=0)
     if what == 'sheet': # กระดาษจดหมายขอบฉีก
         cam(2.1, 2.1 * RH / RW); W_, H_ = 2.0, 2.1 * RH / RW - .1; r0 = random.Random(9); P = []
         def side(a, b, n):
             a, b = Vector(a), Vector(b); d = (b - a).normalized(); nn = Vector((-d.y, d.x))
             for i in range(n): t = i / n; j = .011 * noise.fractal(Vector((a.x * 3 + t * 34, a.y * 5 + 1, .5)), .8, 2, 5); P.append(tuple(a + (b - a) * t + nn * j))
-        side((-W_/2, -H_/2), (W_/2, -H_/2), 260); side((W_/2, -H_/2), (W_/2, H_/2), 420); side((W_/2, H_/2), (-W_/2, H_/2), 260); side((-W_/2, H_/2), (-W_/2, -H_/2), 420); o = flat('s', P, mat('sheet', '#fff6e8', .9, .1, bump='paper', vary=('#fbeedd', 1.5))); o.modifiers.remove(o.modifiers['b'])
+        side((-W_/2, -H_/2), (W_/2, -H_/2), 260); side((W_/2, -H_/2), (W_/2, H_/2), 420); side((W_/2, H_/2), (-W_/2, H_/2), 260); side((-W_/2, H_/2), (-W_/2, -H_/2), 420); o = flat('s', P, mat('sheet', '#fffdf8', .9, .1, bump='paper', vary=('#fff8f0', 1.5))); o.modifiers.remove(o.modifiers['b'])
     lights(what == 'sheet')
-R = S.render; R.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SP; S.cycles.use_denoising = True; S.cycles.max_bounces = 5; R.resolution_x, R.resolution_y = RW, RH; R.resolution_percentage = 100; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = .25 if what in ('tall', 'wide') else .12 if what in ('seal', 'back') else .62
+R = S.render; R.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SP; S.cycles.use_denoising = True; S.cycles.max_bounces = 5; R.resolution_x, R.resolution_y = RW, RH; R.resolution_percentage = 100; S.view_settings.view_transform = 'Standard'; S.view_settings.exposure = -.78
 R.image_settings.file_format = 'PNG'; R.image_settings.color_mode = 'RGBA' if R.film_transparent else 'RGB'; R.filepath = out; bpy.ops.render.render(write_still=True)

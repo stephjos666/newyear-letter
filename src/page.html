@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>มีจดหมายถึงคุณ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="จดหมายปีใหม่ 2570 เขียนชื่อเล่นลงบนซอง แล้วเปิดอ่านได้เลย">
+<meta name="theme-color" content="#f7c9cc">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="มีจดหมายถึงคุณ">
+<meta property="og:description" content="เขียนชื่อเล่นลงบนซอง แล้วเปิดอ่านได้เลย">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/*URL*/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/seal.webp">
+<link rel="preload" as="image" href="img/front.webp"><link rel="preload" as="image" href="img/sheet.webp">
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+:root{--ink:#2b3766;--red:#d4213f}
+html,body{margin:0;height:100%;overflow:hidden;background:#f7c9cc}
+body{font:500 17px/1.6 Mali,"Noto Sans Thai",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#bg{position:fixed;inset:0;background:url(img/tall.jpg) center/cover}
+@media(min-aspect-ratio:1/1){#bg{background-image:url(img/wide.jpg)}}
+main{position:fixed;inset:0}
+/* ซองจดหมาย */
+#desk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;--w:min(88vw,460px,68vh);transition:transform .9s cubic-bezier(.5,0,.8,.4),opacity .5s .4s}
+#tag{position:relative;z-index:6;margin:0 0 -12px;padding:7px 22px 8px;background:#fffdf8;border-radius:4px;text-align:center;transform:rotate(-2.5deg);box-shadow:3px 5px 9px rgba(120,40,60,.28)}
+h1{margin:0;font-size:clamp(23px,6.6vw,30px);line-height:1.45;font-weight:700;color:var(--red)}
+#cd{margin:0;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+#f{display:contents}
+#env{position:relative;width:var(--w);aspect-ratio:1280/978;perspective:900px;filter:drop-shadow(7px 12px 12px rgba(120,40,60,.34))}
+#env>img,#flap,#flap img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+#pap{inset:auto!important;left:5%!important;top:6%!important;width:90%!important;height:88%!important;object-fit:cover;object-position:top;z-index:2;transition:transform 1s cubic-bezier(.3,.8,.4,1) .75s}
+#frt{z-index:3}
+#flap{z-index:4;transform-origin:50% 2.5%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,0,.5,1) .15s,z-index 0s .5s;filter:drop-shadow(0 3px 3px rgba(120,40,60,.3))}
+#flap .in{opacity:0}body:not([data-s=ask]) #flap .in{opacity:1;transition:opacity 0s .47s}
+#seal{position:absolute;z-index:5;left:50%;top:51%;width:21%;aspect-ratio:1;padding:0;border:0;background:url(img/seal.webp) center/contain no-repeat;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(2px 4px 3px rgba(110,20,40,.45));transition:transform .28s,opacity .28s}
+#seal:hover{transform:translate(-50%,-50%) rotate(3deg) scale(1.07)}
+#to{position:absolute;z-index:5;left:15%;right:15%;bottom:7.500%;display:flex;align-items:flex-end;gap:8px;font-size:clamp(19px,5.4vw,23px);font-weight:600;transition:opacity .3s}
+#in{flex:1;min-width:0;height:44px;border:0;border-bottom:2px dashed #8f97b8;border-radius:0;background:none;padding:4px 4px 0;text-align:center;font-weight:600}
+#in:focus{outline:0;border-bottom:2px solid var(--ink)}#in::placeholder{color:#686f8f;font-weight:400;opacity:1}
+.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;font-size:18px;font-weight:600;background:#fffdf8;color:var(--ink);box-shadow:2px 4px 8px rgba(120,40,60,.26);white-space:nowrap}
+.r{background:var(--red);color:#fff}
+#go{margin-top:22px}
+#em{margin:8px 0 0;min-height:30px;padding:1px 12px;font-size:16px;border-radius:6px}#em:not(:empty){background:#fffdf8}
+body:not([data-s=ask]) #seal{transform:translate(-50%,-90%) rotate(14deg) scale(1.35);opacity:0}
+body:not([data-s=ask]) #flap{transform:rotateX(180deg);z-index:1}
+body:not([data-s=ask]) #pap{transform:translateY(-58%)}
+body:not([data-s=ask]) #to,body:not([data-s=ask]) #go,body:not([data-s=ask]) #em,body:not([data-s=ask]) #tag{opacity:0;transition:opacity .3s;pointer-events:none}
+body[data-s=read] #desk{transform:translateY(70vh);opacity:0;pointer-events:none}
+.h{position:fixed;z-index:9;width:15px;height:14px;pointer-events:none;background:var(--red);clip-path:path("M7.500 14C2 9.500 0 7 0 4.200 0 1.800 1.700 0 4 0 5.500 0 6.800.800 7.500 2 8.200.800 9.500 0 11 0 13.300 0 15 1.800 15 4.200 15 7 13 9.500 7.500 14z")}
+/* จดหมาย */
+#let{position:absolute;left:50%;top:calc(50% - 34px);width:min(91vw,480px);transform:translate(-50%,-50%) rotate(-.7deg);padding:clamp(24px,5vh,44px) clamp(24px,7.500vw,46px) clamp(20px,4vh,38px);background:url(img/sheet.webp) center/100% 100%;filter:drop-shadow(6px 12px 13px rgba(120,40,60,.36));max-height:calc(100dvh - 96px);animation:up .85s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translate(-50%,-34%) scale(.8);opacity:0}}
+#dt{margin:0;text-align:right;font-size:15px}
+#nm{margin:2px 0 6px;font-size:clamp(25px,7vw,34px);line-height:1.5;font-weight:700;color:var(--red);overflow-wrap:anywhere}
+#tx{margin:0;font-size:19px;line-height:1.75}
+#tx span{display:block;white-space:pre}
+#fr{margin:12px 0 0;text-align:right;font-size:clamp(20px,5.6vw,25px);font-weight:700}
+.w{clip-path:inset(-20% 100% -20% -5%);animation:wr .62s linear forwards}@keyframes wr{to{clip-path:inset(-20% -5% -20% -5%)}}
+#act{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;animation:fa .6s 1.6s both}@keyframes fa{from{opacity:0}}
+#mu{position:fixed;z-index:8;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 14px;font-size:15px;font-weight:500}
+#sv{border:0;padding:16px;border-radius:16px;background:#fffdf8;color:inherit;text-align:center;max-width:min(92vw,420px);max-height:96dvh}#sv::backdrop{background:rgba(70,20,40,.6)}
+#sv img{display:block;margin:0 auto;max-width:100%;max-height:calc(96dvh - 170px);border-radius:6px;-webkit-touch-callout:default}
+#sv p{margin:8px 0}#sv div{display:flex;gap:10px;justify-content:center}#sv .b{font-size:16px;padding:0 18px}
+#rl{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden}#rl span{position:absolute;white-space:pre}
+@media(max-height:480px){#desk{--w:min(74vh,60vw);padding-top:4px}#tag{position:absolute;left:4vw;top:12vh}#go{margin-top:8px}#em{position:absolute;bottom:2px}#in{font-size:18px}#let{width:min(76vw,640px);padding:16px 40px 14px;top:calc(50% - 30px);max-height:calc(100dvh - 72px)}#act{bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body data-s="ask">
+<div id="bg" role="img" aria-label="โต๊ะปูผ้าลายตารางสีชมพู มีดอกกุหลาบและดอกไม้สีขาว"></div>
+<div id="rl" aria-hidden="true"><span></span></div>
+<button id="mu" class="b" aria-pressed="true">เพลง เปิด</button>
+<main>
+  <section id="desk"><form id="f" autocomplete="off">
+    <div id="tag"><h1>สวัสดีปีใหม่ 2570</h1><p id="cd">มีจดหมายถึงคุณ</p></div>
+    <div id="env"><img src="img/back.webp" alt=""><img id="pap" src="img/sheet.webp" alt=""><img id="frt" src="img/front.webp" alt="">
+      <div id="flap"><img src="img/flap.webp" alt=""><img class="in" src="img/flapin.webp" alt=""></div>
+      <button id="seal" aria-label="แกะตราหัวใจ เปิดจดหมาย"></button>
+      <label id="to"><span>ถึง</span><input id="in" maxlength="24" placeholder="เขียนชื่อเล่น" enterkeyhint="go"></label></div>
+    <button id="go" class="b r">เปิดจดหมาย</button><p id="em" aria-live="polite"></p>
+  </form></section>
+  <section id="rd" hidden><article id="let"><p id="dt">1 มกราคม 2570</p><h2 id="nm"></h2><p id="tx"></p><p id="fr">จาก นีโน่</p></article>
+    <div id="act"><button class="b r" id="save">บันทึกเป็นรูป</button><button class="b" id="again">เขียนชื่ออื่น</button></div></section>
+</main>
+<dialog id="sv"><img id="im" alt="จดหมายปีใหม่"><p>กดค้างที่รูปเพื่อบันทึก</p><div><button class="b r" id="sh">แชร์หรือบันทึก</button><button class="b" id="cx">ปิด</button></div></dialog>
+<script>
+/*WISHES*/
+const SPECIAL = /*SPECIAL*/{};
+/*APP*/
+</script>
+</body>
+</html>
