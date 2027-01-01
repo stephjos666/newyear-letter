@@ -10,6 +10,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@fontsource/mali": "^6.0.2"
+    "@fontsource/itim": "^6.0.2",
+    "@fontsource/mali": "^6.0.2",
+    "@fontsource/sriracha": "^6.0.2"
   }
 }

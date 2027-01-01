@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>มีจดหมายถึงคุณ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Happy New Year 2027 เขียนชื่อเล่นบนซอง แล้วเปิดอ่านกันรับปีใหม่">
+<meta name="theme-color" content="#a9d3ee">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Happy New Year 2027">
+<meta property="og:description" content="มีจดหมายถึงคุณ เขียนชื่อเล่นบนซอง แล้วเปิดอ่านกันรับปีใหม่">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/*URL*/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/seal.webp">
+<link rel="preload" as="image" href="img/front.webp"><link rel="preload" as="image" href="img/posy.webp"><link rel="preload" as="image" href="img/sheet.webp">
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+:root{--ink:#163f5c;--red:#17753a}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d3ee}
+body{font:400 17px/1.6 Itim,"Noto Sans Thai",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#bg,#bg2{position:fixed;inset:0;background:url(img/tall.jpg) center/cover}
+@media(min-aspect-ratio:1/1){#bg{background-image:url(img/wide.jpg)}}
+#bg2{display:none}
+main{position:fixed;inset:0}
+/* ซองจดหมาย */
+#desk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;--w:min(82vw,430px,46vh);padding-top:52px;transition:transform .9s cubic-bezier(.5,0,.8,.4),opacity .5s .4s}
+#tag{position:relative;z-index:6;margin:0 0 calc(var(--w)*.335);padding:7px 22px 8px;background:#ffffff;border-radius:12px;text-align:center;box-shadow:3px 5px 9px rgba(20,60,90,.28)}
+h1{margin:0;white-space:nowrap;font-family:Sriracha,Itim;font-size:clamp(25px,7.2vw,33px);line-height:1.45;font-weight:400;color:var(--red)}
+#cd{margin:0;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums}
+#ct{display:flex;justify-content:center;gap:16px}#ct p{margin:0;min-width:58px;font-size:14px;line-height:1.3}#ct b{display:block;font-size:clamp(34px,10vw,44px);line-height:1.15;font-variant-numeric:tabular-nums}
+.lock #go{background:#ffffff;color:var(--ink)}
+#f{display:contents}
+#env{position:relative;width:var(--w);aspect-ratio:1280/978;perspective:900px;filter:drop-shadow(7px 12px 12px rgba(20,60,90,.34))}
+#env>img,#flap,#flap img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+#pap{inset:auto!important;left:5%!important;top:6%!important;width:90%!important;height:88%!important;object-fit:cover;object-position:top;z-index:2;transition:transform 1s cubic-bezier(.3,.8,.4,1) .75s}
+#frt{z-index:4}
+#flap{z-index:1;filter:drop-shadow(0 -3px 5px rgba(20,60,90,.22))}#flap img{transform:scaleY(-1);transform-origin:50% 2.5%}
+#posy{inset:auto!important;left:-19%!important;top:-61%!important;width:138%!important;height:auto!important;z-index:3;filter:drop-shadow(4px 7px 5px rgba(20,60,90,.34));transform-origin:50% 80%;transition:transform .9s cubic-bezier(.5,0,.6,1) .1s,opacity .5s .45s}
+#seal{position:absolute;z-index:5;left:50%;top:56%;width:22%;aspect-ratio:1;padding:0;border:0;background:url(img/seal.webp) center/contain no-repeat;transform:translate(-50%,-50%) rotate(-6deg);filter:drop-shadow(2px 4px 3px rgba(10,60,30,.45));transition:transform .28s,opacity .28s}
+#seal:hover{transform:translate(-50%,-50%) rotate(3deg) scale(1.07)}
+#to{position:absolute;z-index:5;left:15%;right:15%;bottom:7.500%;display:flex;align-items:flex-end;gap:8px;font-size:clamp(19px,5.4vw,23px);font-weight:400;transition:opacity .3s}
+#in{flex:1;min-width:0;height:44px;border:0;border-bottom:2px dashed #8a6a12;border-radius:0;background:none;padding:4px 4px 0;text-align:center;font-weight:400}
+#in:focus{outline:0;border-bottom:2px solid var(--ink)}#in::placeholder{color:#5d4a10;font-weight:400;opacity:1}
+.b{min-height:48px;border:0;border-radius:12px;padding:0 24px;font-size:18px;font-weight:400;background:#ffffff;color:var(--ink);box-shadow:2px 4px 8px rgba(20,60,90,.26);white-space:nowrap}
+.r{background:var(--red);color:#fff}
+#go{margin-top:22px}
+#em{margin:8px 0 0;min-height:30px;padding:1px 12px;font-size:16px;border-radius:6px}#em:not(:empty){background:#ffffff}
+body:not([data-s=ask]) #seal{transform:translate(-50%,-90%) rotate(14deg) scale(1.35);opacity:0}
+body:not([data-s=ask]) #posy{transform:translateY(34%) scale(.86);opacity:0}
+body:not([data-s=ask]) #pap{transform:translateY(-58%)}
+body:not([data-s=ask]) #to,body:not([data-s=ask]) #go,body:not([data-s=ask]) #em,body:not([data-s=ask]) #tag{opacity:0;transition:opacity .3s;pointer-events:none}
+body[data-s=read] #desk{transform:translateY(70vh);opacity:0;pointer-events:none}
+.h{position:fixed;z-index:9;width:18px;height:18px;pointer-events:none;background:var(--red);clip-path:path("M9 9C5 7 3.500 5 4.500 3 5.500 1 8 1.200 9 3 10 1.200 12.500 1 13.500 3 14.500 5 13 7 9 9 11 5 13 3.500 15 4.500 17 5.500 16.800 8 15 9 16.800 10 17 12.500 15 13.500 13 14.500 11 13 9 9 13 11 14.500 13 13.500 15 12.500 17 10 16.800 9 15 8 16.800 5.500 17 4.500 15 3.500 13 5 11 9 9 7 13 5 14.500 3 13.500 1 12.500 1.200 10 3 9 1.200 8 1 5.500 3 4.500 5 3.500 7 5 9 9z")}
+/* จดหมาย */
+#let{position:absolute;left:50%;top:calc(50% - 34px);width:min(91vw,480px);transform:translate(-50%,-50%);padding:clamp(24px,5vh,44px) clamp(24px,7.500vw,46px) clamp(20px,4vh,38px);background:url(img/sheet.webp) center/100% 100%;filter:drop-shadow(6px 12px 13px rgba(20,60,90,.36));max-height:calc(100dvh - 96px);animation:up .85s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translate(-50%,-34%) scale(.8);opacity:0}}
+#let::after{content:"";position:absolute;left:3%;top:-52px;width:92px;height:92px;background:url(img/clip.webp) center/contain no-repeat;transform:rotate(-24deg);filter:drop-shadow(3px 5px 3px rgba(20,60,90,.35))}#fr small{display:block;font:400 17px/1.5 Itim,sans-serif}#dt{margin:0;text-align:right;font-size:15px}
+#nm{margin:2px 0 6px;font-family:Sriracha,Itim;font-size:clamp(27px,7.6vw,37px);line-height:1.5;font-weight:400;color:var(--red);overflow-wrap:anywhere}
+#tx{margin:0;font-size:19px;line-height:1.75}
+#tx span{display:block;white-space:pre}
+#fr{margin:12px 0 0;text-align:right;font-family:Sriracha,Itim;font-size:clamp(22px,6.2vw,28px);font-weight:400}
+.w{clip-path:inset(-20% 100% -20% -5%);animation:wr .62s linear forwards}@keyframes wr{to{clip-path:inset(-20% -5% -20% -5%)}}
+#act{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;animation:fa .6s 1.6s both}@keyframes fa{from{opacity:0}}
+#top{position:fixed;z-index:8;display:flex;gap:8px;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));}#top .b{min-height:44px;padding:0 13px;font-size:15px;font-weight:400}
+#yt{border:0;padding:14px;border-radius:16px;background:#ffffff;color:inherit;text-align:center;width:min(94vw,640px,calc((100dvh - 150px)*1.78));min-width:290px}#yt::backdrop{background:rgba(8,38,60,.62)}#yt h2{margin:0 0 8px;font-size:18px;line-height:1.4}#vd{aspect-ratio:16/9;background:#163f5c;border-radius:8px;overflow:hidden}#vd iframe{display:block;width:100%;height:100%;border:0}#yt div:last-child{display:flex;gap:10px;justify-content:center;margin-top:12px}#yt .b{display:inline-flex;align-items:center;font-size:16px;padding:0 18px;text-decoration:none}
+#sv{border:0;padding:16px;border-radius:16px;background:#ffffff;color:inherit;text-align:center;max-width:min(92vw,420px);max-height:96dvh}#sv::backdrop{background:rgba(8,38,60,.62)}
+#sv img{display:block;margin:0 auto;max-width:100%;max-height:calc(96dvh - 170px);border-radius:6px;-webkit-touch-callout:default}
+#sv p{margin:8px 0}#sv div{display:flex;gap:10px;justify-content:center}#sv .b{font-size:16px;padding:0 18px}
+#act{gap:clamp(7px,2.4vw,12px)}#act .b{padding:0 clamp(10px,3.2vw,24px);font-size:clamp(15px,4.4vw,18px)}
+#wd{border:0;padding:22px 24px 20px;border-radius:4px;background:#ffffff;color:inherit;width:min(92vw,430px)}#wd::backdrop{background:rgba(8,38,60,.62)}#wd h2{margin:0 0 8px;font-size:27px;line-height:1.4;color:var(--red)}#wt{display:block;width:100%;border:0;border-radius:0;resize:none;padding:0 2px;font:400 18px/34px Itim,"Noto Sans Thai",sans-serif;color:inherit;background:repeating-linear-gradient(transparent 0 32px,#a9cfe6 32px 33px,transparent 33px 34px) local}#wt:focus{outline:2px solid var(--ink);outline-offset:4px}#wt::placeholder{color:#4d6b7e;opacity:1}#wn{margin:10px 0 0;text-align:right;font-size:20px;font-weight:400;overflow-wrap:anywhere}#we{margin:4px 0 10px;min-height:27px;font-size:16px}#wf div{display:flex;gap:10px;justify-content:center}
+#rl{position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;contain:strict;visibility:hidden}#rl span{position:absolute;white-space:pre}
+@media(max-height:600px) and (min-height:481px){#desk{--w:40vh}#go{margin-top:14px}}
+@media(min-width:700px) and (min-height:481px){#desk{--w:min(430px,52vh);padding-top:0}}
+@media(max-height:480px){#desk{--w:min(62vh,50vw);padding-top:19vh}#tag{position:absolute;left:2vw;top:14vh;padding:5px 12px}h1{font-size:18px}#ct{gap:6px}#ct p{min-width:48px;font-size:14px}#ct b{font-size:28px}#go{margin-top:8px}#em{position:absolute;bottom:2px}#in{font-size:18px}#top{flex-direction:column;align-items:flex-end}#let{width:min(62vw,640px);padding:16px 40px 14px;top:calc(50% - 30px);max-height:calc(100dvh - 72px)}#act{bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;animation-duration:.01s!important;animation-delay:0s!important}}
+body{font-synthesis:none}button,b{font-weight:400}
+</style>
+</head>
+<body data-s="ask">
+<div id="bg" role="img" aria-label="ผ้าลายทางสีฟ้าขาว มีทานตะวัน เดซี่ โคลเวอร์สี่แฉก และสายประคำไม้"></div><div id="bg2"></div>
+<div id="rl" aria-hidden="true"><span></span></div>
+<div id="top"><button id="ny" class="b">ฟังเพลงพรปีใหม่</button><button id="mu" class="b" aria-pressed="true">เพลง เปิด</button></div>
+<main>
+  <section id="desk"><form id="f" autocomplete="off">
+    <div id="tag"><h1>Happy New Year 2027</h1><div id="ct" role="timer" aria-label="นับถอยหลังถึงปีใหม่"><p><b id="hh">00</b>hours</p><p><b id="mm">00</b>minutes</p><p><b id="ss">00</b>seconds</p></div><p id="cd" hidden>มีจดหมายถึงคุณ</p></div>
+    <div id="env"><img src="img/back.webp" alt=""><img id="pap" src="img/sheet.webp" alt=""><img id="posy" src="img/posy.webp" alt=""><img id="frt" src="img/front.webp" alt="">
+      <div id="flap"><img src="img/flapin.webp" alt=""></div>
+      <button id="seal" aria-label="แกะตรากางเขน เปิดจดหมาย"></button>
+      <label id="to"><span>ถึง</span><input id="in" maxlength="19" placeholder="เขียนชื่อเล่น" enterkeyhint="go"></label></div>
+    <button id="go" class="b r">เปิดจดหมาย</button><p id="em" aria-live="polite"></p>
+  </form></section>
+  <section id="rd" hidden><article id="let"><p id="dt">1 January 2027</p><h2 id="nm"></h2><p id="tx"></p><p id="fr"><small>ขอพระเจ้าอวยพร</small>Bro.Lucky</p></article>
+    <div id="act"><button class="b r" id="wb">อวยพรกลับ</button><button class="b" id="save">บันทึกรูป</button><button class="b" id="again">เปลี่ยนชื่อ</button></div></section>
+</main>
+<dialog id="yt" aria-labelledby="yh"><h2 id="yh">เพลงพระราชนิพนธ์ พรปีใหม่</h2><div id="vd"></div><div><a class="b" href="https://www.youtube.com/watch?v=-ZoRz7bkd_Q" target="_blank" rel="noopener">เปิดใน YouTube</a><button class="b r" id="yx">ปิด</button></div></dialog>
+<dialog id="wd" aria-labelledby="wh"><form id="wf"><h2 id="wh">ถึง Bro.Lucky</h2><textarea id="wt" rows="5" maxlength="160" placeholder="เขียนคำอวยพรสั้นๆ" aria-label="คำอวยพรถึง Bro.Lucky"></textarea><p id="wn"></p><p id="we" aria-live="polite"></p><div><button class="b r" id="ws">ส่งถึง Bro.Lucky</button><button type="button" class="b" id="wc">ปิด</button></div></form></dialog>
+<dialog id="sv"><img id="im" alt="จดหมายปีใหม่"><p>กดค้างที่รูปเพื่อบันทึก</p><div><button class="b r" id="sh">แชร์หรือบันทึก</button><button class="b" id="cx">ปิด</button></div></dialog>
+<script>
+/*WISHES*/
+/*APP*/
+</script>
+</body>
+</html>

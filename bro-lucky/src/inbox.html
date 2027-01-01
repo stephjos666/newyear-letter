@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>จดหมายถึง Bro.Lucky ปีใหม่ 2027</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a9d3ee">
+<link rel="icon" href="img/seal.webp">
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+:root{--ink:#163f5c;--red:#17753a}
+body{margin:0;min-height:100dvh;font:400 17px/1.6 Itim,"Noto Sans Thai",sans-serif;color:var(--ink);background:#a9d3ee;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/plain.jpg) center/cover}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+main{width:min(92vw,560px);margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 0 48px}
+.pp{background:#ffffff;border-radius:4px;box-shadow:3px 6px 12px rgba(20,60,90,.26);padding:18px 20px}
+h1{margin:0;font-size:27px;line-height:1.4;color:var(--red)}p{margin:6px 0}
+.b{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-weight:400;background:#ffffff;box-shadow:2px 3px 7px rgba(20,60,90,.24)}.r{background:var(--red);color:#fff}
+input{display:block;width:100%;height:48px;margin:10px 0;border:2px solid #4d7f9c;border-radius:10px;background:#fff;padding:0 12px}
+[role=tablist]{display:flex;gap:10px;margin:16px 0}[role=tab]{flex:1}[aria-selected=true]{background:var(--ink);color:#fff}
+ul{list-style:none;margin:0;padding:0}
+#mail{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.env{position:relative;width:100%;aspect-ratio:1280/978;border:0;padding:44% 8px 0;background:url(img/front.webp) center/100% 100%,url(img/back.webp) center/100% 100%;text-align:center;filter:drop-shadow(3px 5px 6px rgba(20,60,90,.3))}
+.env.new::after{content:"";position:absolute;left:50%;top:24%;width:24%;aspect-ratio:1;transform:translateX(-50%);background:url(img/seal.webp) center/contain no-repeat}
+.env strong,.env small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.env small{font-size:14px}
+#list li{display:grid;grid-template-columns:1fr auto auto;gap:0 14px;align-items:center;padding:10px 0;border-bottom:1px solid #c9e0ee}#list li:last-child{border:0}#list b{overflow-wrap:anywhere}#list small{grid-column:1/3;font-size:15px}#list time{font-size:15px}#list button{grid-column:3;grid-row:1/3;min-height:44px;border:0;background:none;text-decoration:underline;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.none{text-align:center}
+dialog{border:0;padding:24px;border-radius:4px;background:#ffffff;color:inherit;width:min(92vw,430px)}dialog::backdrop{background:rgba(8,38,60,.62)}
+dialog h2{margin:0;color:var(--red);font-size:26px;line-height:1.4}#dx{font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere}#db{text-align:right;font-weight:400;font-size:20px}#dt{display:block;text-align:right;font-size:15px}
+h1,dialog h2,#db{font-family:Sriracha,Itim}body{font-synthesis:none}b,strong,button{font-weight:400}
+</style>
+</head>
+<body>
+<main id="lock"><form id="lf" class="pp"><h1>จดหมายถึง Bro.Lucky</h1><p>ใส่รหัสของกล่องนี้</p><input id="k1" type="password" autocomplete="current-password" aria-label="รหัสเปิดกล่องจดหมาย" placeholder="รหัสเปิดกล่องจดหมาย"><button class="b r" id="kb">เปิดกล่องจดหมาย</button><p id="ke" aria-live="polite"></p></form></main>
+<main id="box" hidden>
+  <div class="pp"><h1>จดหมายถึง Bro.Lucky</h1><p id="sum" aria-live="polite"></p></div>
+  <div role="tablist" aria-label="เลือกดู"><button class="b" role="tab" id="t1" aria-controls="p1" aria-selected="true">คำอวยพร</button><button class="b" role="tab" id="t2" aria-controls="p2" aria-selected="false">ใครเข้ามาบ้าง</button></div>
+  <section id="p1" role="tabpanel" aria-labelledby="t1"><ul id="mail"></ul><p class="none pp" id="n1">ยังไม่มีจดหมาย พอเพื่อนเขียนกลับมา ซองจะขึ้นตรงนี้</p></section>
+  <section id="p2" class="pp" role="tabpanel" aria-labelledby="t2" hidden><ul id="list"></ul><p class="none" id="n2">ยังไม่มีใครเข้ามา</p></section>
+  <div class="row"><button class="b" id="re">โหลดใหม่</button><button class="b" id="wu" hidden>เอาชื่อที่ลบกลับมา</button><button class="b" id="out">ล็อกกล่องในเครื่องนี้</button></div>
+</main>
+<dialog id="dl" aria-labelledby="dh"><h2 id="dh">ถึง Bro.Lucky</h2><p id="dx"></p><p id="db"></p><time id="dt"></time><p id="note" aria-live="polite"></p><div class="row"><button class="b r" id="dc">ปิด</button><button class="b" id="dd">ลบ</button><button class="b" id="dy" hidden>ลบเลย เอากลับมาไม่ได้</button></div></dialog>
+<script>
+const BOX = '/*BOX*/', TAG = '', $ = i => document.getElementById(i);
+const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+let key = get('lucky_key'), mail = [], all = [], gone = {}, now = null, at = 0; try { gone = JSON.parse(get('lk_gone')) || {}; } catch (e) {}
+async function call(b) { const a = new AbortController(), t = setTimeout(() => a.abort(), 30000); try { return await (await fetch(BOX, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), signal: a.signal })).json(); } finally { clearTimeout(t); } }
+async function derive(p) { // ตัวรหัสจริงไม่ออกจากเครื่องนี้
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(p.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  return Array.from(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('lucky-inbox-2027'), iterations: 200000 }, k, 256)), x => x.toString(16).padStart(2, '0')).join('');
+}
+const WHY = { pass: 'รหัสไม่ถูก ลองใหม่อีกที', wait: 'ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่', busy: 'มีคนส่งเข้ามาพร้อมกันเยอะ ลองใหม่อีกที' }, NET = 'ต่อกล่องจดหมายไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่';
+const same = s => s.toLowerCase().replace(/\s+/g, ' '), el = (t, s, c) => { const e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; return e; };
+const when = d => { const x = new Date(d), n = new Date(), day = v => new Date(v.getFullYear(), v.getMonth(), v.getDate()).getTime(), g = Math.round((day(n) - day(x)) / 864e5); return (g === 0 ? 'วันนี้ ' : g === 1 ? 'เมื่อวาน ' : x.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ') + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+const mine = l => l.filter(x => x.n.startsWith(TAG)).map(x => ({ ...x, n: x.n.slice(TAG.length) }));
+function draw() {
+  const who = all.filter(w => !(Object.hasOwn(gone, same(w.n)) && w.d <= gone[same(w.n)])), sent = new Set(mail.map(m => same(m.n))), u = mail.filter(m => !m.r).length;
+  $('sum').textContent = `คำอวยพร ${mail.length} ฉบับ${u ? ` ยังไม่ได้เปิด ${u} ฉบับ` : ''} · เข้ามา ${who.length} ชื่อ`;
+  $('mail').replaceChildren(...mail.map(m => { const l = el('li'), e = el('button', null, 'env' + (m.r ? '' : ' new')); e.append(el('strong', 'จาก ' + m.n), el('small', m.r ? when(m.d) : 'ยังไม่ได้เปิด')); e.onclick = () => read(m); l.append(e); return l; }));
+  $('list').replaceChildren(...who.map(w => { const l = el('li'), x = el('button', 'ลบ'); x.setAttribute('aria-label', 'ลบ ' + w.n); x.onclick = () => { gone[same(w.n)] = w.d; put('lk_gone', JSON.stringify(gone)); draw(); }; l.append(el('b', w.n), el('time', when(w.d)), x, el('small', `เขียนชื่อหรือเปิดจดหมาย ${w.c} ครั้ง` + (sent.has(same(w.n)) ? ' · อวยพรกลับแล้ว' : ''))); return l; }));
+  $('n1').hidden = !!mail.length; $('n2').hidden = !!who.length; $('wu').hidden = $('p2').hidden || !Object.keys(gone).length;
+}
+async function load() { const r = await call({ a: 'list', k: key }); if (!r.ok) return r.why || 'net'; mail = mine(r.mail); all = mine(r.who); at = Date.now(); draw(); $('lock').hidden = true; $('box').hidden = false; return ''; }
+$('lf').onsubmit = async e => { e.preventDefault(); const p = $('k1').value; if (!p) { $('ke').textContent = 'พิมพ์รหัสก่อน'; return; } $('kb').disabled = true; $('ke').textContent = 'กำลังเปิด…'; try { key = await derive(p); const w = await load(); if (w) { key = ''; $('ke').textContent = WHY[w] || NET; } else { put('lucky_key', key); $('k1').value = $('ke').textContent = ''; } } catch (x) { $('ke').textContent = NET; } finally { $('kb').disabled = false; } };
+function read(m) { now = m; $('dx').textContent = m.t; $('db').textContent = 'จาก ' + m.n; $('dt').textContent = when(m.d); $('note').textContent = ''; $('dy').hidden = true; $('dd').hidden = false; $('dl').showModal(); if (!m.r) { m.r = 1; draw(); call({ a: 'read', id: m.id, k: key }).catch(() => {}); } }
+$('dc').onclick = () => $('dl').close(); $('dd').onclick = () => { $('dd').hidden = true; $('dy').hidden = false; };
+$('dy').onclick = async () => { const m = now; $('dy').disabled = true; $('note').textContent = 'กำลังลบ…'; let r = {}; try { r = await call({ a: 'del', id: m.id, k: key }); } catch (e) {} $('dy').disabled = false; if (r.ok) { mail = mail.filter(x => x.id !== m.id); draw(); if (now === m) $('dl').close(); } else $('note').textContent = WHY[r.why] || 'ลบไม่สำเร็จ ลองใหม่อีกที'; };
+const tab = k => { $('t1').setAttribute('aria-selected', k === 1); $('t2').setAttribute('aria-selected', k === 2); $('p1').hidden = k !== 1; $('p2').hidden = k !== 2; draw(); }; $('t1').onclick = () => tab(1); $('t2').onclick = () => tab(2);
+$('wu').onclick = () => { gone = {}; put('lk_gone', ''); draw(); };
+$('re').onclick = async () => { $('re').disabled = true; $('re').textContent = 'กำลังโหลด…'; let w = 'net'; try { w = await load(); } catch (e) {} $('re').disabled = false; $('re').textContent = w ? 'โหลดไม่ได้ ลองใหม่' : 'โหลดใหม่'; };
+$('out').onclick = () => { key = ''; put('lucky_key', ''); mail = []; all = []; draw(); $('box').hidden = true; $('lock').hidden = false; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('box').hidden && !$('dl').open && Date.now() - at > 30000) load().catch(() => {}); });
+if (!BOX) { $('ke').textContent = 'กล่องนี้กำลังติดตั้ง ใกล้ใช้ได้แล้ว'; $('kb').disabled = $('k1').disabled = true; } else if (key) { $('ke').textContent = 'กำลังเปิด…'; load().then(w => { $('ke').textContent = w ? WHY[w] || NET : ''; if (w === 'pass') { key = ''; put('lucky_key', ''); } }).catch(() => { $('ke').textContent = NET; }); }
+</script>
+</body>
+</html>

@@ -4,3 +4,7 @@
 
 - หน้าเว็บ: `src/` รวมด้วย `npm i && node build.js` ต้องมี `specials.json` (เก็บในเครื่องเท่านั้น)
 - ภาพ: เรนเดอร์จาก `art/scene.py` ด้วย Blender
+
+## Bro.Lucky
+
+จดหมายปีใหม่อีกฉบับอยู่ใน `bro-lucky/` คำอวยพรสุ่มอย่างเดียว กล่องจดหมายแยกจากกล่องหลัก ใส่ที่อยู่กล่องใน `bro-lucky/box.txt` แล้วรัน `node bro-lucky/build.js`
