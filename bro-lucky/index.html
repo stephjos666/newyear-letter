@@ -179,7 +179,7 @@ function tick() {
 tick(); setInterval(tick, 250); sync(); document.addEventListener('visibilitychange', () => document.hidden || sync());
 
 /* ---------- กล่องจดหมายของ Bro.Lucky: จดว่าใครเข้ามา และรับคำอวยพรกลับ ---------- */
-const BOX = '', TAG = ''; // ยังไม่มีที่อยู่กล่อง = ซ่อนปุ่มอวยพรกลับ
+const BOX = 'https://script.google.com/macros/s/AKfycbxay0DNsFmMqbMFbTD-Ui2YBXKUr3AJGJcqgxWFKKQVwT-WHNm4glfWMF6wj1XggBa7/exec', TAG = ''; // ยังไม่มีที่อยู่กล่อง = ซ่อนปุ่มอวยพรกลับ
 $('wb').hidden = !BOX;
 async function post(b) { const a = new AbortController(), t = setTimeout(() => a.abort(), 30000); try { return await (await fetch(BOX, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), signal: a.signal })).json(); } finally { clearTimeout(t); } }
 const nmNow = () => $('in').value.replace(/\s+/g, ' ').trim(), been = new Set();

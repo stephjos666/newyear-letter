@@ -47,7 +47,7 @@ h1,dialog h2,#db{font-family:Sriracha,Itim}body{font-synthesis:none}b,strong,but
 </main>
 <dialog id="dl" aria-labelledby="dh"><h2 id="dh">ถึง Bro.Lucky</h2><p id="dx"></p><p id="db"></p><time id="dt"></time><p id="note" aria-live="polite"></p><div class="row"><button class="b r" id="dc">ปิด</button><button class="b" id="dd">ลบ</button><button class="b" id="dy" hidden>ลบเลย เอากลับมาไม่ได้</button></div></dialog>
 <script>
-const BOX = '', TAG = '', $ = i => document.getElementById(i);
+const BOX = 'https://script.google.com/macros/s/AKfycbxay0DNsFmMqbMFbTD-Ui2YBXKUr3AJGJcqgxWFKKQVwT-WHNm4glfWMF6wj1XggBa7/exec', TAG = '', $ = i => document.getElementById(i);
 const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
 let key = get('lucky_key'), mail = [], all = [], gone = {}, now = null, at = 0; try { gone = JSON.parse(get('lk_gone')) || {}; } catch (e) {}
 async function call(b) { const a = new AbortController(), t = setTimeout(() => a.abort(), 30000); try { return await (await fetch(BOX, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), signal: a.signal })).json(); } finally { clearTimeout(t); } }
